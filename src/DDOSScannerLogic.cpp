@@ -17,6 +17,7 @@ void DDOSScannerLogic::scan() const {
 
         process_memcached_requests(s_ip, e_ip);
         process_ntp_requests(s_ip, e_ip);
+        process_snmp_requests();
 
     } catch (const std::exception& e) {
         std::cerr << "[FATAL] " << e.what() << std::endl;
@@ -43,6 +44,15 @@ void DDOSScannerLogic::process_ntp_requests(uint32_t s_ip, uint32_t e_ip) const 
     const auto rv_response = network_scanner->probeRange(s_ip, e_ip, 123, rv_req_bytes);
 
     calculate_amplification(rv_response);
+}
+
+void DDOSScannerLogic::process_snmp_requests() const {
+    std::cout << "------------------------------------------------" << std::endl;
+    std::cout << "[SCAN] Probing SNMP (Port 161)..." << std::endl;
+
+    SnmpScanner snmp;
+
+    snmp.run_scan(start_ip.c_str(), end_ip.c_str());
 }
 
 uint32_t DDOSScannerLogic::ipToLong(const std::string &ip) {
