@@ -1,19 +1,28 @@
 #include <iostream>
-#include <string>
+#include "memcached/MemcachedScanner.hpp"
 
-#include "NetworkDriver.hpp"
-#include "ntp/NtpCodec.hpp"
 
 int main(int argc, char* argv[]) {
-    const std::string target_ip = "172.17.0.2";
+    if (argc != 3) {
+        std::cerr << "Uzycie: " << argv[0] << " <START_IP> <END_IP>" << std::endl;
+        return 1;
+    }
 
-    std::cout << "--- Testing Mode 6 (readvar) ---" << std::endl;
-    const auto rv_packet = NtpCodec::encode_readvar(1234);
-    NetworkDriver::send_and_receive(target_ip, rv_packet, true);
+    std::cout << "ROZPOCZYNANIE MULTI-SKANOWANIA\n";
+    std::cout << "Cel: " << argv[1] << " -> " << argv[2] << "\n";
 
-    std::cout << "--- Testing Mode 7 (monlist) ---" << std::endl;
-    const auto mon_packet = NtpCodec::encode_monlist();
-    NetworkDriver::send_and_receive(target_ip, mon_packet, false);
+    // MODUŁ 1: MEMCACHED
+    MemcachedScanner memcached;
+    memcached.run_scan(argv[1], argv[2]);
 
+    // MODUŁ 2: DNS
+    // DnsScanner dns;
+    // dns.run_scan(argv[1], argv[2]);
+
+    // MODUŁ 3: NTP
+    // NtpScanner ntp;
+    // ntp.run_scan(argv[1], argv[2]);
+
+    std::cout << "\nKONIEC WSZYSTKICH SKANOW" << std::endl;
     return 0;
 }
