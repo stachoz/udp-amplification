@@ -1,11 +1,10 @@
 cmake_minimum_required(VERSION 3.20)
 
-project(ddos LANGUAGES C CXX)
+project(ddos LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-set(CMAKE_C_STANDARD 11)
 
 if(POLICY CMP0167)
     cmake_policy(SET CMP0167 OLD)
@@ -32,7 +31,7 @@ if(WIN32)
     target_link_libraries(${PROJECT_NAME}_lib PRIVATE ws2_32)
 endif()
 
-add_executable(${PROJECT_NAME} src/main.cpp src/snmp/snmp.c)
+add_executable(${PROJECT_NAME} src/main.cpp)
 
 target_link_libraries(${PROJECT_NAME} PRIVATE ${PROJECT_NAME}_lib)
 

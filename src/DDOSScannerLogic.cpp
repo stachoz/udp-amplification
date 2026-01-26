@@ -9,15 +9,15 @@ void DDOSScannerLogic::scan() const {
         const uint32_t s_ip = ipToLong(start_ip);
         const uint32_t e_ip = ipToLong(end_ip);
 
-        if (start_ip > end_ip) {
+        if (s_ip > e_ip) {
             throw std::runtime_error("Start IP cannot be greater than End IP.");
         }
 
         std::cout << "[INFO] Target Range: " << start_ip << " to " << end_ip << "\n\n";
 
-        process_memcached_requests(s_ip, e_ip);
-        process_ntp_requests(s_ip, e_ip);
-        process_snmp_requests();
+        //process_memcached_requests(s_ip, e_ip);
+        //process_ntp_requests(s_ip, e_ip);
+        process_snmp_requests(s_ip, e_ip);
 
     } catch (const std::exception& e) {
         std::cerr << "[FATAL] " << e.what() << std::endl;
@@ -46,13 +46,13 @@ void DDOSScannerLogic::process_ntp_requests(uint32_t s_ip, uint32_t e_ip) const 
     calculate_amplification(rv_response);
 }
 
-void DDOSScannerLogic::process_snmp_requests() const {
-    std::cout << "------------------------------------------------" << std::endl;
+void DDOSScannerLogic::process_snmp_requests(uint32_t s_ip, uint32_t e_ip) const {
     std::cout << "[SCAN] Probing SNMP (Port 161)..." << std::endl;
 
-    SnmpScanner snmp;
+    const auto snmp_payload = SnmpCodec::encodeSnmpRequest();
+    const auto result = network_scanner->probeRange(s_ip, e_ip, 161, snmp_payload);
 
-    snmp.run_scan(start_ip.c_str(), end_ip.c_str());
+    calculate_amplification(result);
 }
 
 uint32_t DDOSScannerLogic::ipToLong(const std::string &ip) {

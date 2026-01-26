@@ -9,7 +9,7 @@
 #include "Scanner.h"
 #include "memcached/MemcachedCodec.h"
 #include "ntp/NtpCodec.h"
-#include "snmp/SnmpScanner.hpp"
+#include "snmp/SnmpCodec.h"
 
 class DDOSScannerLogic {
 public:
@@ -22,7 +22,7 @@ private:
 
     void process_ntp_requests(uint32_t s_ip, uint32_t e_ip) const;
 
-    void process_snmp_requests() const;
+    void process_snmp_requests(uint32_t s_ip, uint32_t e_ip) const;
 
     static uint32_t ipToLong(const std::string& ip);
 
