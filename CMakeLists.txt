@@ -1,14 +1,19 @@
-cmake_minimum_required(VERSION 3.29)
-project(ddos LANGUAGES CXX)
+cmake_minimum_required(VERSION 3.20)
+
+project(ddos LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-file(GLOB_RECURSE LIB_SOURCES CONFIGURE_DEPENDS
-        "${PROJECT_SOURCE_DIR}/src/*.cpp"
-        "${PROJECT_SOURCE_DIR}/src/*.hpp"
-        "${PROJECT_SOURCE_DIR}/src/*.h"
-)
+set(CMAKE_C_STANDARD 11)
+
+if(POLICY CMP0167)
+    cmake_policy(SET CMP0167 OLD)
+endif()
+
+find_package(Boost REQUIRED COMPONENTS program_options)
+
+file(GLOB_RECURSE LIB_SOURCES CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/src/*.cpp")
 
 list(FILTER LIB_SOURCES EXCLUDE REGEX ".*main\\.cpp$")
 
@@ -18,9 +23,16 @@ target_include_directories(${PROJECT_NAME}_lib PUBLIC
         "${PROJECT_SOURCE_DIR}/src"
 )
 
-add_executable(${PROJECT_NAME}
-        src/main.cpp
+target_link_libraries(${PROJECT_NAME}_lib PUBLIC
+        Boost::headers
+        Boost::program_options
 )
+
+if(WIN32)
+    target_link_libraries(${PROJECT_NAME}_lib PRIVATE ws2_32)
+endif()
+
+add_executable(${PROJECT_NAME} src/main.cpp src/snmp/snmp.c)
 
 target_link_libraries(${PROJECT_NAME} PRIVATE ${PROJECT_NAME}_lib)
 
