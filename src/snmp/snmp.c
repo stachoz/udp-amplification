@@ -1,3 +1,7 @@
+#define _CRT_SECURE_NO_WARNINGS
+#define _WINSOCK_DEPRECATED_NO_WARNINGS
+
+#include "snmp.h"
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -6,7 +10,7 @@
 #ifdef _WIN32
 #include <winsock2.h>
 #include <ws2tcpip.h>
-#pragma comment(lib, "ws2_32.lib") // Link library for Visual Studio
+#pragma comment(lib, "ws2_32.lib")
 #else
 // Linux/Unix headers
 #include <unistd.h>
@@ -17,17 +21,17 @@
 
 int setup_snmp_payload(char* buffer, int max_len) {
     unsigned char snmp_raw[] = {
-        0x30, 0x29,             // Sequence (41 bajtów)
+        0x30, 0x29,             // Sequence (41 bytes)
         0x02, 0x01, 0x01,       // Version: v2c (1)
         0x04, 0x06,             // Community String Length
         0x70, 0x75, 0x62, 0x6c, 0x69, 0x63, // "public"
         0xa0, 0x1c,             // GetRequest PDU
-        0x02, 0x04, 0x11, 0x22, 0x33, 0x44, // Request ID (losowe)
+        0x02, 0x04, 0x11, 0x22, 0x33, 0x44, // Request ID (random)
         0x02, 0x01, 0x00,       // Error: 0
         0x02, 0x01, 0x00,       // Error Index: 0
         0x30, 0x0e,             // VarBindList Length
         0x30, 0x0c,             // VarBind Length
-        0x06, 0x08,             // OID Length (8 bajtów)
+        0x06, 0x08,             // OID Length (8 bytes)
         0x2b, 0x06, 0x01, 0x02, 0x01, 0x01, 0x01, 0x00, // OID: 1.3.6.1.2.1.1.1.0
         0x05, 0x00              // Value: Null
     };
@@ -37,7 +41,7 @@ int setup_snmp_payload(char* buffer, int max_len) {
     return sizeof(snmp_raw);
 }
 
-int main(int argc, char* argv[]) {
+int run_snmp_attack(const char* target_ip, int port) {
 #ifdef _WIN32
     WSADATA wsaData;
     if (WSAStartup(MAKEWORD(2, 2), &wsaData) != 0) {
@@ -46,20 +50,11 @@ int main(int argc, char* argv[]) {
     }
 #endif
 
-    if (argc != 3) {
-        printf("Usage: %s <TARGET_IP> <PORT>\n", argv[0]);
-        return 1;
-    }
-
-    char* target_ip = argv[1];
-    int port = atoi(argv[2]);
-
     int sock;
     struct sockaddr_in server_addr;
     char buffer[1024];
     char recv_buffer[4096];
 
-    // Create UDP socket
     if ((sock = socket(AF_INET, SOCK_DGRAM, 0)) < 0) {
         perror("Socket creation failed");
         return 1;
@@ -78,16 +73,16 @@ int main(int argc, char* argv[]) {
 
     // Set Timeout
 #ifdef _WIN32
-    DWORD timeout = 2000; // Windows (milliseconds)
+    DWORD timeout = 2000;
     setsockopt(sock, SOL_SOCKET, SO_RCVTIMEO, (const char*)&timeout, sizeof(timeout));
 #else
     struct timeval tv;
-    tv.tv_sec = 2; // Linux (seconds)
+    tv.tv_sec = 2;
     tv.tv_usec = 0;
     setsockopt(sock, SOL_SOCKET, SO_RCVTIMEO, (const char*)&tv, sizeof tv);
 #endif
 
-    socklen_t addr_len = sizeof(server_addr);
+    int addr_len = sizeof(server_addr); 
     int n = recvfrom(sock, recv_buffer, sizeof(recv_buffer), 0, (struct sockaddr*)&server_addr, &addr_len);
 
     if (n < 0) {
