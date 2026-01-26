@@ -13,7 +13,11 @@ endif()
 # --- 1. Find Boost ---
 find_package(Boost REQUIRED COMPONENTS program_options)
 
-file(GLOB_RECURSE LIB_SOURCES CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/src/*.cpp")
+file(GLOB_RECURSE LIB_SOURCES CONFIGURE_DEPENDS
+        "${PROJECT_SOURCE_DIR}/src/*.cpp"
+        "${PROJECT_SOURCE_DIR}/src/*.hpp"
+        "${PROJECT_SOURCE_DIR}/src/ntp/*.hpp"
+)
 # Filter out main.cpp from the library source list so it doesn't get compiled twice
 list(FILTER LIB_SOURCES EXCLUDE REGEX ".*main\\.cpp$")
 
@@ -29,7 +33,8 @@ target_link_libraries(${PROJECT_NAME}_lib PUBLIC
         Boost::program_options
 )
 
-add_executable(${PROJECT_NAME} src/main.cpp)
+add_executable(${PROJECT_NAME} src/main.cpp
+        src/ntp/dummy.cpp)
 
 target_link_libraries(${PROJECT_NAME} PRIVATE ${PROJECT_NAME}_lib)
 
