@@ -169,3 +169,30 @@ CMakeUserPresets.json
 *-prefix/
 
 # End of https://www.toptal.com/developers/gitignore/api/c++,clion,cmake
+
+# Custom ignores
+### Visual Studio 2022 ###
+.vs/
+*.user
+*.suo
+*.opensdf
+*.sdf
+*.cache
+*.pdb
+*.ilk
+*.aps
+UpgradeLog.htm
+
+out/
+
+build/
+docker/**/build/
+
+### Windows ###
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+### VCPKG
+vcpkg/
+vcpkg_installed/

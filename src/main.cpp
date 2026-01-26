@@ -1,7 +1,7 @@
 #include <iostream>
 
-#include "MemcachedScanner.hpp"
-#include "SnmpScanner.hpp"
+//#include "MemcachedScanner.hpp"
+#include "snmp/SnmpScanner.hpp"
 
 int main(int argc, char* argv[]) {
     if (argc != 3) {

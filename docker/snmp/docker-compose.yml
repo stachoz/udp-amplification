@@ -1,0 +1,23 @@
+version: '3.8'
+
+services:
+  attacker:
+    build:
+      context: ../../
+      dockerfile: docker/snmp/Dockerfile
+    container_name: snmp-attacker
+    networks:
+      - ddos-net
+    command: tail -f /dev/null
+
+  victim:
+    image: polinux/snmpd
+    container_name: snmp-victim
+    networks:
+      - ddos-net
+    environment:
+      - SNMP_COMMUNITY=public
+
+networks:
+  ddos-net:
+    driver: bridge
