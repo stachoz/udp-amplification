@@ -37,6 +37,7 @@ add_executable(${PROJECT_NAME} src/main.cpp src/snmp/snmp.c)
 target_link_libraries(${PROJECT_NAME} PRIVATE ${PROJECT_NAME}_lib)
 
 enable_testing()
+
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/CMakeLists.txt")
     add_subdirectory(tests)
 endif()
