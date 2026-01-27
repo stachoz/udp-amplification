@@ -18,6 +18,7 @@ void DDOSScannerLogic::scan() const {
         process_memcached_requests(s_ip, e_ip);
         process_ntp_requests(s_ip, e_ip);
         process_snmp_requests(s_ip, e_ip);
+        process_dns_requests(s_ip, e_ip);
 
     } catch (const std::exception& e) {
         std::cerr << "[FATAL] " << e.what() << std::endl;
@@ -54,6 +55,16 @@ void DDOSScannerLogic::process_snmp_requests(uint32_t s_ip, uint32_t e_ip) const
 
     calculate_amplification(result);
 }
+
+void DDOSScannerLogic::process_dns_requests(uint32_t s_ip, uint32_t e_ip) const {
+    std::cout << "[SCAN] Probing DNS (Port 53)..." << std::endl;
+
+    const auto dns_payload = DnsCodec::encodeDnsRequest();
+    const auto result = network_scanner->probeRange(s_ip, e_ip, 53, dns_payload);
+
+    calculate_amplification(result);
+}
+
 
 uint32_t DDOSScannerLogic::ipToLong(const std::string &ip) {
     in_addr addr;

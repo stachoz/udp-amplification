@@ -13,6 +13,9 @@ Program obsługuje skanowanie trzech głównych protokołów wykorzystywanych w 
     * Testuje podatność na komendę `readvar`
 3.  **SNMP** (Port `161`)
     * Wysyła zapytania `GetBulk` / `GetNext` przy użyciu community string `public`
+4.  **DNS** (Port `53`)
+    * Wysyła standardowe zapytanie DNS typu `TXT`
+    * Zapytanie dotyczy jednej domeny
 
 ## Wymagania
 
