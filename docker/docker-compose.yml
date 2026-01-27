@@ -25,6 +25,16 @@ services:
     networks:
       - vulnerability-lab
 
+  # 4. DNS Service
+  dns-server:
+    image: coredns/coredns:latest
+    container_name: dns_server
+    volumes:
+      - ./dns/Corefile:/etc/coredns/Corefile # Configuration for DNS responses
+    command: -conf /etc/coredns/Corefile
+    networks:
+      - vulnerability-lab
+
 networks:
   vulnerability-lab:
     driver: bridge

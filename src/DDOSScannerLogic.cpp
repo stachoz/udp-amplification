@@ -15,9 +15,9 @@ void DDOSScannerLogic::scan() const {
 
         std::cout << "[INFO] Target Range: " << start_ip << " to " << end_ip << "\n\n";
 
-        process_memcached_requests(s_ip, e_ip);
-        process_ntp_requests(s_ip, e_ip);
-        process_snmp_requests(s_ip, e_ip);
+        // process_memcached_requests(s_ip, e_ip);
+        // process_ntp_requests(s_ip, e_ip);
+        // process_snmp_requests(s_ip, e_ip);
         process_dns_requests(s_ip, e_ip);
 
     } catch (const std::exception& e) {
