@@ -22,7 +22,6 @@ Program obsługuje skanowanie trzech głównych protokołów wykorzystywanych w 
 * **System operacyjny:** Linux / WSL (Windows Subsystem for Linux)
 * **Kompilator:** GCC lub Clang obsługujący standard **C++20**
 * **CMake:** Wersja minimum 3.20
-* **Biblioteki:** Boost
 * **Docker:** Do uruchomienia środowiska testowego
 
 ### Instalacja zależności (Ubuntu/Debian/WSL)
