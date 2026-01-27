@@ -1,5 +1,7 @@
 #include "DDOSScannerLogic.h"
 
+#include <algorithm>
+
 DDOSScannerLogic::DDOSScannerLogic(const std::string &start_ip, const std::string &end_ip): start_ip(start_ip),
     end_ip(end_ip) {
 }
@@ -30,6 +32,7 @@ void DDOSScannerLogic::process_memcached_requests(uint32_t s_ip, uint32_t e_ip) 
     const auto mem_pkt = MemcachedCodec::encodeMemcachedStats();
     const auto mem_res = Scanner::probeRange(s_ip, e_ip, 11211, mem_pkt);
 
+    log_ip_address(mem_res);
     calculate_amplification(mem_res);
 }
 
@@ -38,6 +41,7 @@ void DDOSScannerLogic::process_ntp_requests(uint32_t s_ip, uint32_t e_ip) {
     const auto monlist_req_bytes = NtpCodec::encode_monlist();
     const auto monlist_result = Scanner::probeRange(s_ip, e_ip, 123, monlist_req_bytes);
 
+    log_ip_address(monlist_result);
     calculate_amplification(monlist_result);
 
     std::cout << "[SCAN] Probing NTP readvar request (Port 123) for Stats..." << std::endl;
@@ -53,6 +57,7 @@ void DDOSScannerLogic::process_snmp_requests(uint32_t s_ip, uint32_t e_ip) {
     const auto snmp_payload = SnmpCodec::encodeSnmpRequest();
     const auto result = Scanner::probeRange(s_ip, e_ip, 161, snmp_payload);
 
+    log_ip_address(result);
     calculate_amplification(result);
 }
 
@@ -61,6 +66,8 @@ void DDOSScannerLogic::process_dns_requests(uint32_t s_ip, uint32_t e_ip) {
 
     const auto dns_payload = DnsCodec::encodeDnsRequest();
     const auto result = Scanner::probeRange(s_ip, e_ip, 53, dns_payload);
+
+    log_ip_address(result);
 
     calculate_amplification(result);
 }
@@ -79,5 +86,11 @@ void DDOSScannerLogic::calculate_amplification(const ScanResult& mem_res) {
         const double amp = static_cast<double>(mem_res.received) / mem_res.sent;
         std::cout << "  >> Sent: " << mem_res.sent << " B | Recv: " << mem_res.received << " B\n";
         std::cout << "  >> Amplification: " << amp << "x\n";
+    }
+}
+
+void DDOSScannerLogic::log_ip_address(const ScanResult& result) {
+    if (!result.vulnerable_ips.empty()) {
+        std::cout << "[IP]: " << result.vulnerable_ips[0] << std::endl;
     }
 }

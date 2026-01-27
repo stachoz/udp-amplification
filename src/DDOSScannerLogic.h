@@ -31,6 +31,8 @@ private:
 
     static void calculate_amplification(const ScanResult& mem_res);
 
+    static void log_ip_address(const ScanResult &result);
+
     std::string start_ip;
     std::string end_ip;
 };
