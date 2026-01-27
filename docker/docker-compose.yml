@@ -1,0 +1,30 @@
+services:
+  # 1. Memcached Service
+  memcached-victim:
+    image: memcached:1.5.6
+    container_name: memcached_victim
+    command: memcached -u root -m 64 -p 11211 -U 11211 -vv
+    networks:
+      - vulnerability-lab
+
+  # 2. NTP Service
+  ntp-victim:
+    build:
+      context: ./ntp-server
+      dockerfile: Dockerfile
+    container_name: ntp_victim
+    networks:
+      - vulnerability-lab
+
+  # 3. SNMP Service
+  snmp-victim:
+    image: polinux/snmpd
+    container_name: snmp_victim
+    environment:
+      - SNMP_COMMUNITY=public
+    networks:
+      - vulnerability-lab
+
+networks:
+  vulnerability-lab:
+    driver: bridge
