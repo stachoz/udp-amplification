@@ -10,6 +10,7 @@
 #include "memcached/MemcachedCodec.h"
 #include "ntp/NtpCodec.h"
 #include "snmp/SnmpCodec.h"
+#include "dns/DnsCodec.h"
 
 class DDOSScannerLogic {
 public:
@@ -18,11 +19,13 @@ public:
     void scan() const;
 
 private:
-    void process_memcached_requests(uint32_t s_ip, uint32_t e_ip) const;
+    static void process_memcached_requests(uint32_t s_ip, uint32_t e_ip);
 
-    void process_ntp_requests(uint32_t s_ip, uint32_t e_ip) const;
+    static void process_ntp_requests(uint32_t s_ip, uint32_t e_ip);
 
-    void process_snmp_requests(uint32_t s_ip, uint32_t e_ip) const;
+    static void process_snmp_requests(uint32_t s_ip, uint32_t e_ip) ;
+
+    static void process_dns_requests(uint32_t s_ip, uint32_t e_ip) ;
 
     static uint32_t ipToLong(const std::string& ip);
 
@@ -30,5 +33,4 @@ private:
 
     std::string start_ip;
     std::string end_ip;
-    std::unique_ptr<Scanner> network_scanner = std::make_unique<Scanner>();
 };

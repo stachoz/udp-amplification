@@ -18,45 +18,56 @@ void DDOSScannerLogic::scan() const {
         process_memcached_requests(s_ip, e_ip);
         process_ntp_requests(s_ip, e_ip);
         process_snmp_requests(s_ip, e_ip);
+        process_dns_requests(s_ip, e_ip);
 
     } catch (const std::exception& e) {
         std::cerr << "[FATAL] " << e.what() << std::endl;
     }
 }
 
-void DDOSScannerLogic::process_memcached_requests(uint32_t s_ip, uint32_t e_ip) const {
+void DDOSScannerLogic::process_memcached_requests(uint32_t s_ip, uint32_t e_ip) {
     std::cout << "[SCAN] Probing Memcached (Port 11211) for Stats..." << std::endl;
     const auto mem_pkt = MemcachedCodec::encodeMemcachedStats();
-    const auto mem_res = network_scanner->probeRange(s_ip, e_ip, 11211, mem_pkt);
+    const auto mem_res = Scanner::probeRange(s_ip, e_ip, 11211, mem_pkt);
 
     calculate_amplification(mem_res);
 }
 
-void DDOSScannerLogic::process_ntp_requests(uint32_t s_ip, uint32_t e_ip) const {
+void DDOSScannerLogic::process_ntp_requests(uint32_t s_ip, uint32_t e_ip) {
     std::cout << "[SCAN] Probing NTP monlist request (Port 123) for Stats..." << std::endl;
     const auto monlist_req_bytes = NtpCodec::encode_monlist();
-    const auto monlist_result = network_scanner->probeRange(s_ip, e_ip, 123, monlist_req_bytes);
+    const auto monlist_result = Scanner::probeRange(s_ip, e_ip, 123, monlist_req_bytes);
 
     calculate_amplification(monlist_result);
 
     std::cout << "[SCAN] Probing NTP readvar request (Port 123) for Stats..." << std::endl;
     const auto rv_req_bytes= NtpCodec::encode_readvar();
-    const auto rv_response = network_scanner->probeRange(s_ip, e_ip, 123, rv_req_bytes);
+    const auto rv_response = Scanner::probeRange(s_ip, e_ip, 123, rv_req_bytes);
 
     calculate_amplification(rv_response);
 }
 
-void DDOSScannerLogic::process_snmp_requests(uint32_t s_ip, uint32_t e_ip) const {
+void DDOSScannerLogic::process_snmp_requests(uint32_t s_ip, uint32_t e_ip) {
     std::cout << "[SCAN] Probing SNMP (Port 161)..." << std::endl;
 
     const auto snmp_payload = SnmpCodec::encodeSnmpRequest();
-    const auto result = network_scanner->probeRange(s_ip, e_ip, 161, snmp_payload);
+    const auto result = Scanner::probeRange(s_ip, e_ip, 161, snmp_payload);
 
     calculate_amplification(result);
 }
 
+void DDOSScannerLogic::process_dns_requests(uint32_t s_ip, uint32_t e_ip) {
+    std::cout << "[SCAN] Probing DNS (Port 53)..." << std::endl;
+
+    const auto dns_payload = DnsCodec::encodeDnsRequest();
+    const auto result = Scanner::probeRange(s_ip, e_ip, 53, dns_payload);
+
+    calculate_amplification(result);
+}
+
+
 uint32_t DDOSScannerLogic::ipToLong(const std::string &ip) {
-    in_addr addr;
+    in_addr addr {};
     if (inet_pton(AF_INET, ip.c_str(), &addr) != 1) {
         throw std::runtime_error("Invalid IP address format: " + ip);
     }
