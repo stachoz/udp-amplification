@@ -1,12 +1,8 @@
-#ifndef DNSCODEC_H
-#define DNSCODEC_H
-
-
+#pragma once
+#include <cstdint>
+#include <vector>
 
 class DnsCodec {
-  static std::vector<uint8_t> encodeDnsQuery();
+public:
+    static std::vector<uint8_t> encodeDnsRequest();
 };
-
-
-
-#endif
