@@ -1,0 +1,16 @@
+version: '3.8'
+
+services:
+  memcached-victim:
+    image: memcached:1.5.6
+    container_name: memcached_victim
+    command: memcached -u root -m 64 -p 11211 -U 11211 -vv
+    ports:
+      - "11211:11211/udp"
+      - "11211:11211/tcp"
+    networks:
+      - testing_net
+
+networks:
+  testing_net:
+    external: true 
