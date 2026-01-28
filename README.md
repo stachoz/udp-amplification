@@ -28,4 +28,4 @@ Program obsługuje skanowanie trzech głównych protokołów wykorzystywanych w 
 
 ```bash
 sudo apt-get update
-sudo apt-get install build-essential cmake libboost-all-dev
+sudo apt-get install build-essential cmake
